@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive ER Diagram — E-Commerce Sales Analytics</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/ui.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <div class="header-top">
+                <div class="brand-wrap">
+                    <div class="brand-logo" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+                    </div>
+                    <div>
+                        <h1 class="brand-title">E-Commerce Sales Analytics</h1>
+                        <p class="brand-subtitle">Interactive Entity-Relationship Diagram (Live MySQL Schema)</p>
+                    </div>
+                </div>
+                <button id="theme-toggle-btn" type="button" class="btn btn-secondary"></button>
+            </div>
+            <nav class="main-nav" aria-label="Primary navigation">
+                <a href="/" class="nav-link">Home</a>
+                <a href="/manage.html" class="nav-link">Data Management</a>
+                <a href="/dashboard.html" class="nav-link">Dashboard</a>
+                <a href="/insights.html" class="nav-link">Insights</a>
+                <div class="nav-dropdown">
+                    <a href="#more" class="nav-link active" onclick="return false;">More &#9662;</a>
+                    <div class="nav-dropdown-menu">
+                        <a href="/er.html" class="nav-link active">ER Diagram</a>
+                        <a href="/normalization.html" class="nav-link">Normalization</a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="nav-notice" class="notice hidden" role="status"></div>
+
+        <section class="card">
+            <div class="card-header">
+                <h2>Normalized 3NF Entity-Relationship Diagram</h2>
+                <div class="btn-group">
+                    <button id="zoom-in-btn" type="button" class="btn btn-secondary">Zoom In (+)</button>
+                    <button id="zoom-out-btn" type="button" class="btn btn-secondary">Zoom Out (-)</button>
+                    <button id="reset-layout-btn" type="button" class="btn btn-secondary">Reset Layout</button>
+                </div>
+            </div>
+
+            <div class="er-legend">
+                <span><strong>PK</strong> = Primary Key</span>
+                <span><strong>FK</strong> = Foreign Key</span>
+                <span><strong>1:N</strong> = One-to-Many</span>
+                <span><strong>1:1</strong> = One-to-One (UNIQUE FK)</span>
+                <span><strong>0..1</strong> = Optional / Nullable FK</span>
+                <span><em>Drag boxes to rearrange; click an entity or relationship line to inspect live MySQL data.</em></span>
+            </div>
+
+            <div class="er-canvas-wrap">
+                <svg id="er-svg" viewBox="0 0 1160 660">
+                    <g id="er-viewport"></g>
+                </svg>
+            </div>
+        </section>
+
+        <!-- Details Panel (Entity or Relationship) -->
+        <section id="er-details-card" class="card hidden">
+            <div class="card-header">
+                <h2 id="er-details-title">Details</h2>
+                <button id="er-run-rel-btn" type="button" class="btn btn-primary hidden">Run Sample JOIN Query</button>
+            </div>
+            <div id="er-details-body"></div>
+            <pre id="er-sql-box" class="sql-box hidden"></pre>
+            <div id="er-sample-meta" class="meta-line"></div>
+            <div id="er-sample-wrap" class="table-wrap"></div>
+        </section>
+
+        <!-- Auxiliary Objects (Separate from 3NF ER Diagram) -->
+        <section class="card">
+            <div class="card-header">
+                <h2>Auxiliary Database Objects (Excluded from 3NF ER)</h2>
+            </div>
+            <p class="muted">
+                <code>v_order_totals</code> is a virtual SQL <code>VIEW</code> used by analytics queries, and <code>raw_sales_log</code> is a static Stage 2 denormalized 1NF snapshot.
+            </p>
+            <div id="aux-buttons" class="btn-group"></div>
+        </section>
+    </main>
+
+    <script src="/er.js"></script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Management — E-Commerce Sales Analytics</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/ui.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <div class="header-top">
+                <div class="brand-wrap">
+                    <div class="brand-logo" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+                    </div>
+                    <div>
+                        <h1 class="brand-title">E-Commerce Sales Analytics</h1>
+                        <p class="brand-subtitle">Data Management: Transactional CRUD &amp; Table Explorer</p>
+                    </div>
+                </div>
+                <button id="theme-toggle-btn" type="button" class="btn btn-secondary"></button>
+            </div>
+            <nav class="main-nav" aria-label="Primary navigation">
+                <a href="/" class="nav-link">Home</a>
+                <a href="/manage.html" class="nav-link active">Data Management</a>
+                <a href="/dashboard.html" class="nav-link">Dashboard</a>
+                <a href="/insights.html" class="nav-link">Insights</a>
+                <div class="nav-dropdown">
+                    <a href="#more" class="nav-link" onclick="return false;">More &#9662;</a>
+                    <div class="nav-dropdown-menu">
+                        <a href="/er.html" class="nav-link">ER Diagram</a>
+                        <a href="/normalization.html" class="nav-link">Normalization</a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="nav-notice" class="notice hidden" role="status"></div>
+
+        <!-- Database Tables + CRUD Dropdown -->
+        <div class="tabs-bar" style="align-items: center;">
+            <button id="btn-tab-tables" type="button" class="tab-btn active" data-tab="tab-tables">Database Tables</button>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <label for="crud-section-select" style="font-weight: 600; font-size: 0.9rem;">Manage Records (CRUD):</label>
+                <select id="crud-section-select" style="width: auto; min-width: 180px;">
+                    <option value="">-- Select Section --</option>
+                    <option value="tab-customers">Customers</option>
+                    <option value="tab-products">Products</option>
+                    <option value="tab-orders">Orders</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Global SQL Transparency & Feedback Panel -->
+        <section id="tx-feedback-card" class="card hidden">
+            <div class="card-header">
+                <h2>Last Operation Result</h2>
+                <span id="tx-status-badge" class="pill">-</span>
+            </div>
+            <p id="tx-message" class="meta-line"></p>
+            <pre id="tx-sql-box" class="sql-box"></pre>
+        </section>
+
+        <!-- TAB 1: CUSTOMERS -->
+        <section id="tab-customers" class="tab-panel card hidden">
+            <div class="card-header">
+                <h2>Add New Customer</h2>
+            </div>
+            <p class="muted">
+                Generates a 32-character <code>customer_id</code> and <code>customer_unique_id</code>, enforces 5-digit zip prefix and 2-letter state <code>CHECK</code> constraints.
+            </p>
+            <form id="add-customer-form" class="params-grid">
+                <div class="param-field">
+                    <label for="cust-city">City *</label>
+                    <input id="cust-city" type="text" maxlength="50" required placeholder="e.g., TestCity">
+                </div>
+                <div class="param-field">
+                    <label for="cust-state">State (2 letters) *</label>
+                    <input id="cust-state" type="text" maxlength="2" minlength="2" required placeholder="e.g., SP">
+                </div>
+                <div class="param-field">
+                    <label for="cust-zip">Zip Prefix (5 digits) *</label>
+                    <input id="cust-zip" type="text" maxlength="5" pattern="[0-9]{1,5}" required placeholder="e.g., 01037">
+                </div>
+                <div class="param-field align-end">
+                    <button type="submit" class="btn btn-primary">Add Customer</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- TAB 2: PRODUCTS -->
+        <section id="tab-products" class="tab-panel hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Add New Product</h2>
+                </div>
+                <p class="muted">
+                    Categories are loaded dynamically from MySQL. <code>current_price</code> is stored on <code>products</code> without altering historical <code>order_items.price</code>.
+                </p>
+                <form id="add-product-form" class="params-grid">
+                    <div class="param-field">
+                        <label for="prod-category">Category</label>
+                        <select id="prod-category"></select>
+                    </div>
+                    <div class="param-field">
+                        <label for="prod-price">Current Price (BRL)</label>
+                        <input id="prod-price" type="number" step="0.01" min="0" placeholder="e.g., 149.90">
+                    </div>
+                    <div class="param-field">
+                        <label for="prod-weight">Weight (g)</label>
+                        <input id="prod-weight" type="number" min="0" placeholder="e.g., 450">
+                    </div>
+                    <div class="param-field">
+                        <label for="prod-length">Length (cm)</label>
+                        <input id="prod-length" type="number" min="0" placeholder="e.g., 20">
+                    </div>
+                    <div class="param-field">
+                        <label for="prod-height">Height (cm)</label>
+                        <input id="prod-height" type="number" min="0" placeholder="e.g., 10">
+                    </div>
+                    <div class="param-field">
+                        <label for="prod-width">Width (cm)</label>
+                        <input id="prod-width" type="number" min="0" placeholder="e.g., 15">
+                    </div>
+                    <div class="param-field">
+                        <label for="prod-photos">Photos Qty</label>
+                        <input id="prod-photos" type="number" min="0" value="1">
+                    </div>
+                    <div class="param-field align-end">
+                        <button type="submit" class="btn btn-primary">Add Product</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Update Product Current Price</h2>
+                </div>
+                <p class="muted">
+                    Updates <code>products.current_price</code> only. Historical <code>order_items.price</code> values remain untouched.
+                </p>
+                <form id="update-price-form" class="params-grid">
+                    <div class="param-field">
+                        <label for="price-product-select">Select Product *</label>
+                        <select id="price-product-select" required></select>
+                    </div>
+                    <div class="param-field">
+                        <label for="new-product-price">New Current Price (BRL) *</label>
+                        <input id="new-product-price" type="number" step="0.01" min="0" required placeholder="e.g., 199.90">
+                    </div>
+                    <div class="param-field align-end">
+                        <button type="submit" class="btn btn-primary">Update Price</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Delete Product (FK-Protected)</h2>
+                </div>
+                <p class="muted">
+                    Allowed only when zero <code>order_items</code> reference the product. Referenced products are blocked by <code>ON DELETE RESTRICT</code>.
+                </p>
+                <form id="delete-product-form" class="params-grid">
+                    <div class="param-field">
+                        <label for="delete-product-select">Select Product *</label>
+                        <select id="delete-product-select" required></select>
+                    </div>
+                    <div class="param-field align-end">
+                        <button type="submit" class="btn btn-danger">Delete Product</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- TAB 3: ORDERS -->
+        <section id="tab-orders" class="tab-panel hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Place New Order (Single Atomic Transaction)</h2>
+                </div>
+                <p class="muted">
+                    Inserts into <code>orders</code>, <code>order_items</code>, <code>payments</code>, and <code>shipping_sustainability</code> (<strong>simulated sustainability data</strong>) in one MySQL transaction. If any step fails, all changes roll back.
+                </p>
+                <form id="place-order-form">
+                    <div class="params-grid">
+                        <div class="param-field">
+                            <label for="order-customer-select">Customer *</label>
+                            <select id="order-customer-select" required></select>
+                        </div>
+                        <div class="param-field">
+                            <label for="order-status-select">Initial Status *</label>
+                            <select id="order-status-select"></select>
+                        </div>
+                        <div class="param-field">
+                            <label for="order-payment-type">Payment Type *</label>
+                            <select id="order-payment-type"></select>
+                        </div>
+                        <div class="param-field">
+                            <label for="order-installments">Installments *</label>
+                            <input id="order-installments" type="number" min="1" value="1" required>
+                        </div>
+                        <div class="param-field">
+                            <label for="order-packaging">Packaging (Simulated) *</label>
+                            <select id="order-packaging"></select>
+                        </div>
+                        <div class="param-field">
+                            <label for="order-shipping-mode">Shipping Mode (Simulated) *</label>
+                            <select id="order-shipping-mode"></select>
+                        </div>
+                    </div>
+
+                    <h3>Order Items</h3>
+                    <div id="order-items-container"></div>
+                    <div class="btn-group">
+                        <button id="add-order-item-btn" type="button" class="btn btn-secondary">+ Add Item Line</button>
+                        <button type="submit" class="btn btn-primary">Place Order (Commit Transaction)</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Update Order Status</h2>
+                </div>
+                <form id="update-order-status-form" class="params-grid">
+                    <div class="param-field">
+                        <label for="status-order-select">Select Order *</label>
+                        <select id="status-order-select" required></select>
+                    </div>
+                    <div class="param-field">
+                        <label for="new-order-status">New Status *</label>
+                        <select id="new-order-status" required></select>
+                    </div>
+                    <div class="param-field align-end">
+                        <button type="submit" class="btn btn-primary">Update Status</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- TAB 4: DATABASE TABLES EXPLORER -->
+        <section id="tab-tables" class="tab-panel card">
+            <div class="card-header">
+                <h2>Database Table Explorer</h2>
+                <button id="toggle-explorer-sql-btn" type="button" class="btn btn-secondary">View SQL</button>
+            </div>
+
+            <div id="snapshot-warning" class="notice hidden">
+                <strong>Stage 2 Snapshot Notice:</strong> <code>raw_sales_log</code> is a static denormalized 1NF snapshot created in Stage 2 for normalization comparison. Stage 4 CRUD operations update the normalized 3NF tables and do not modify <code>raw_sales_log</code>.
+            </div>
+
+            <div class="params-grid">
+                <div class="param-field">
+                    <label for="explorer-table">Table (Whitelisted)</label>
+                    <select id="explorer-table"></select>
+                </div>
+                <div class="param-field">
+                    <label for="explorer-search">Search</label>
+                    <input id="explorer-search" type="text" placeholder="Search text or ID...">
+                </div>
+                <div class="param-field">
+                    <label for="explorer-sort-by">Sort By</label>
+                    <select id="explorer-sort-by"></select>
+                </div>
+                <div class="param-field">
+                    <label for="explorer-sort-dir">Direction</label>
+                    <select id="explorer-sort-dir">
+                        <option value="ASC">ASC</option>
+                        <option value="DESC">DESC</option>
+                    </select>
+                </div>
+                <div class="param-field">
+                    <label for="explorer-page-size">Rows / Page</label>
+                    <select id="explorer-page-size">
+                        <option value="10">10</option>
+                        <option value="20" selected>20</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+                <div class="param-field align-end">
+                    <button id="explorer-load-btn" type="button" class="btn btn-primary">Load Table</button>
+                </div>
+            </div>
+
+            <pre id="explorer-sql-box" class="sql-box hidden"></pre>
+            <div id="explorer-meta" class="meta-line"></div>
+            <div id="explorer-table-wrap" class="table-wrap"></div>
+
+            <div class="btn-group">
+                <button id="explorer-prev-btn" type="button" class="btn btn-secondary">Previous</button>
+                <span id="explorer-page-info" class="meta-line"></span>
+                <button id="explorer-next-btn" type="button" class="btn btn-secondary">Next</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="/manage.js"></script>
+</body>
+</html>

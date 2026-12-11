@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Sales Analytics</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/ui.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <div class="header-top">
+                <div class="brand-wrap">
+                    <div class="brand-logo" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+                    </div>
+                    <div>
+                        <h1 class="brand-title">E-Commerce Sales Analytics</h1>
+                        <p class="brand-subtitle">SQL-driven analytics &amp; sustainability insights powered by MySQL 8</p>
+                    </div>
+                </div>
+                <button id="theme-toggle-btn" type="button" class="btn btn-secondary"></button>
+            </div>
+            <nav class="main-nav" aria-label="Primary navigation">
+                <a href="/" class="nav-link active">Home</a>
+                <a href="/manage.html" class="nav-link">Data Management</a>
+                <a href="/dashboard.html" class="nav-link">Dashboard</a>
+                <a href="/insights.html" class="nav-link">Insights</a>
+                <div class="nav-dropdown">
+                    <a href="#more" class="nav-link" onclick="return false;">More &#9662;</a>
+                    <div class="nav-dropdown-menu">
+                        <a href="/er.html" class="nav-link">ER Diagram</a>
+                        <a href="/normalization.html" class="nav-link">Normalization</a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="nav-notice" class="notice hidden" role="status"></div>
+
+        <!-- System & Database Live Status -->
+        <section class="card">
+            <div class="card-header">
+                <h2>System &amp; Database Status</h2>
+                <button id="refresh-status-btn" type="button" class="btn btn-secondary">Refresh Status</button>
+            </div>
+            <div class="status-row">
+                <div class="status-pill">
+                    <span class="label">Flask Server:</span>
+                    <span id="flask-status" class="pill pill-pending">Checking...</span>
+                </div>
+                <div class="status-pill">
+                    <span class="label">MySQL Connection:</span>
+                    <span id="mysql-status" class="pill pill-pending">Checking...</span>
+                </div>
+                <div class="status-pill">
+                    <span class="label">Database:</span>
+                    <span id="db-name">-</span>
+                </div>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-box">
+                    <div class="kpi-label">Total Orders</div>
+                    <div id="count-orders" class="kpi-value">-</div>
+                </div>
+                <div class="kpi-box">
+                    <div class="kpi-label">Total Customers</div>
+                    <div id="count-customers" class="kpi-value">-</div>
+                </div>
+                <div class="kpi-box">
+                    <div class="kpi-label">Total Products</div>
+                    <div id="count-products" class="kpi-value">-</div>
+                </div>
+                <div class="kpi-box">
+                    <div class="kpi-label">Total Sellers</div>
+                    <div id="count-sellers" class="kpi-value">-</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sample Orders Quick Check -->
+        <section class="card">
+            <div class="card-header">
+                <h2>Sample Order Records (Live SQL)</h2>
+                <div class="btn-group">
+                    <button id="load-samples-btn" type="button" class="btn btn-primary">Fetch 5 Sample Orders</button>
+                    <button id="toggle-sample-sql-btn" type="button" class="btn btn-secondary" disabled>View SQL</button>
+                </div>
+            </div>
+            <p class="muted">
+                Queries <code>v_order_totals</code> joined with <code>customers</code> directly from MySQL at request time.
+            </p>
+            <pre id="sample-sql-box" class="sql-box hidden"></pre>
+            <div id="sample-meta" class="meta-line"></div>
+            <div id="sample-table-wrap" class="table-wrap"></div>
+        </section>
+
+        <!-- Named Query Tester -->
+        <section class="card">
+            <div class="card-header">
+                <h2>Named SQL Query Engine</h2>
+            </div>
+            <p class="muted">
+                Select any of the parameterized SQL queries in <code>backend/queries.py</code>, adjust filter parameters, and run it against MySQL.
+            </p>
+
+            <div class="form-group">
+                <label for="query-select">Choose a Query:</label>
+                <select id="query-select"></select>
+            </div>
+
+            <div id="query-meta" class="query-info">
+                <p id="query-description"></p>
+                <div id="query-tags" class="tags-row"></div>
+            </div>
+
+            <form id="query-params-form" class="params-grid"></form>
+
+            <div class="btn-group">
+                <button id="run-query-btn" type="button" class="btn btn-primary">Run Query</button>
+                <button id="toggle-query-sql-btn" type="button" class="btn btn-secondary" disabled>View SQL</button>
+            </div>
+
+            <pre id="query-sql-box" class="sql-box hidden"></pre>
+            <div id="query-result-meta" class="meta-line"></div>
+            <div id="query-result-wrap" class="table-wrap"></div>
+        </section>
+    </main>
+
+    <script src="/app.js"></script>
+</body>
+</html>

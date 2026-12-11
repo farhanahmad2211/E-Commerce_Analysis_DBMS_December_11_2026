@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Normalization Explorer — E-Commerce Sales Analytics</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/ui.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <div class="header-top">
+                <div class="brand-wrap">
+                    <div class="brand-logo" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+                    </div>
+                    <div>
+                        <h1 class="brand-title">E-Commerce Sales Analytics</h1>
+                        <p class="brand-subtitle">Interactive Normalization Explorer (UNF &rarr; 1NF &rarr; 2NF &rarr; 3NF)</p>
+                    </div>
+                </div>
+                <button id="theme-toggle-btn" type="button" class="btn btn-secondary"></button>
+            </div>
+            <nav class="main-nav" aria-label="Primary navigation">
+                <a href="/" class="nav-link">Home</a>
+                <a href="/manage.html" class="nav-link">Data Management</a>
+                <a href="/dashboard.html" class="nav-link">Dashboard</a>
+                <a href="/insights.html" class="nav-link">Insights</a>
+                <div class="nav-dropdown">
+                    <a href="#more" class="nav-link active" onclick="return false;">More &#9662;</a>
+                    <div class="nav-dropdown-menu">
+                        <a href="/er.html" class="nav-link">ER Diagram</a>
+                        <a href="/normalization.html" class="nav-link active">Normalization</a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="nav-notice" class="notice hidden" role="status"></div>
+
+        <!-- Order Selector -->
+        <section class="card">
+            <div class="card-header">
+                <h2>Select a Real Order to Trace Across Normal Forms</h2>
+            </div>
+            <div class="params-grid">
+                <div class="param-field">
+                    <label for="norm-order-select">Sample Multi-Item / Multi-Payment Orders (from raw_sales_log)</label>
+                    <select id="norm-order-select"></select>
+                </div>
+                <div class="param-field">
+                    <label for="norm-order-input">Or Enter Any 32-char Order ID</label>
+                    <input id="norm-order-input" type="text" maxlength="32" placeholder="Paste 32-char order_id...">
+                </div>
+                <div class="param-field align-end">
+                    <button id="norm-load-btn" type="button" class="btn btn-primary">Inspect Order</button>
+                </div>
+            </div>
+            <div id="norm-status" class="meta-line"></div>
+        </section>
+
+        <!-- 4 Normal Form Tabs -->
+        <div class="tabs-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="tab-unf">UNF (Conceptual)</button>
+            <button type="button" class="tab-btn" data-tab="tab-1nf">1NF (raw_sales_log)</button>
+            <button type="button" class="tab-btn" data-tab="tab-2nf">2NF (Conceptual Split)</button>
+            <button type="button" class="tab-btn" data-tab="tab-3nf">3NF (Final MySQL Tables)</button>
+        </div>
+
+        <section id="tab-unf" class="tab-panel card">
+            <h2>Unnormalized Form (UNF) — Conceptual Repeating Groups</h2>
+            <p class="muted">
+                <strong>Rule:</strong> UNF allows non-atomic cells (nested lists of items, payments, and reviews inside one order record).
+                <em>Note:</em> A flat table with repeated rows (like <code>raw_sales_log</code>) is already 1NF, not true UNF.
+            </p>
+            <p><strong>Limitation:</strong> Standard SQL <code>SUM()</code> and <code>WHERE</code> cannot query nested repeating groups cleanly.</p>
+            <pre id="unf-json-box" class="sql-box"></pre>
+        </section>
+
+        <section id="tab-1nf" class="tab-panel card hidden">
+            <h2>First Normal Form (1NF) — Physical <code>raw_sales_log</code> Snapshot</h2>
+            <p class="muted">
+                <strong>Rule Satisfied:</strong> Every cell is atomic; composite candidate key is <code>(order_id, order_item_id, payment_sequential)</code>.
+            </p>
+            <p>
+                <strong>Remaining Redundancy:</strong> Order, customer, product, category, seller, and sustainability columns repeat on every item &times; payment row (causing insert, update, and delete anomalies).
+            </p>
+            <div id="1nf-table-wrap" class="table-wrap"></div>
+        </section>
+
+        <section id="tab-2nf" class="tab-panel card hidden">
+            <h2>Second Normal Form (2NF) — Conceptual Partial-Dependency Removal</h2>
+            <p class="muted">
+                <strong>Rule Satisfied:</strong> Every non-key attribute depends on the <em>entire</em> primary key. Partial dependencies on <code>order_id</code> alone and <code>(order_id, order_item_id)</code> are separated into conceptual intermediate relations (not stored as separate tables in MySQL).
+            </p>
+            <p>
+                <strong>Functional Dependencies Removed:</strong> <code>order_id &rarr; order_status, customer_*, sustainability_*</code>; <code>(order_id, payment_sequential) &rarr; payment_*</code>; <code>(order_id, order_item_id) &rarr; product_*, seller_*, price, freight_value</code>.
+            </p>
+            <p><strong>Remaining Limitation (Transitive Dependencies):</strong> Customer attributes still depend on <code>customer_id</code> inside orders; product/category/seller attributes still depend on <code>product_id</code>/<code>seller_id</code> inside items.</p>
+            <div id="2nf-wrap"></div>
+        </section>
+
+        <section id="tab-3nf" class="tab-panel card hidden">
+            <h2>Third Normal Form (3NF) — Actual Normalized MySQL Tables</h2>
+            <p class="muted">
+                <strong>Rule Satisfied:</strong> No transitive dependencies. <code>customers</code>, <code>categories</code>, <code>products</code>, <code>sellers</code>, <code>orders</code>, <code>order_items</code>, <code>payments</code>, <code>reviews</code>, and <code>shipping_sustainability</code> each store facts about their own key.
+            </p>
+            <p>
+                <strong>Known Stage 2 Caveats:</strong> <code>zip_code_prefix &rarr; city, state</code> was kept in <code>customers</code>/<code>sellers</code> because 39 Olist zip prefixes map to multiple <code>(city, state)</code> pairs, and 252 <code>customer_unique_id</code> values have multiple addresses.
+            </p>
+            <div id="3nf-wrap"></div>
+        </section>
+
+        <!-- Read-Only Update Anomaly Simulation -->
+        <section class="card">
+            <div class="card-header">
+                <h2>Read-Only Update Anomaly Simulation (No Database Writes)</h2>
+            </div>
+            <p class="muted">
+                Simulates updating <code>customer_city</code> for this order's <code>customer_id</code>.
+                Note: <code>customer_id</code> is an order-associated snapshot, whereas <code>customer_unique_id</code> identifies a buyer across orders.
+            </p>
+            <div id="anomaly-body"></div>
+        </section>
+
+        <!-- Storage & Redundancy Comparison -->
+        <section class="card">
+            <div class="card-header">
+                <h2>Storage &amp; Redundancy Comparison</h2>
+                <button id="refresh-storage-btn" type="button" class="btn btn-secondary">Refresh</button>
+            </div>
+            <p class="muted">
+                Row counts use exact <code>COUNT(*)</code>; data/index sizes are <strong>estimates</strong> from <code>INFORMATION_SCHEMA.TABLES</code>.
+                <code>raw_sales_log</code> is a Stage 2 snapshot (23,603 rows) and does not include Stage 4 CRUD writes. Normalization does not always reduce total physical storage due to index and per-table overhead.
+            </p>
+            <div id="storage-table-wrap" class="table-wrap"></div>
+        </section>
+    </main>
+
+    <script src="/normalization.js"></script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard — E-Commerce Sales Analytics</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/ui.js"></script>
+    <!-- Pinned Chart.js 4.4.7 (for offline viva, save locally to /frontend/vendor/chart.umd.min.js) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <div class="header-top">
+                <div class="brand-wrap">
+                    <div class="brand-logo" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+                    </div>
+                    <div>
+                        <h1 class="brand-title">E-Commerce Sales Analytics</h1>
+                        <p class="brand-subtitle">Business Intelligence Dashboard powered by live MySQL queries</p>
+                    </div>
+                </div>
+                <button id="theme-toggle-btn" type="button" class="btn btn-secondary"></button>
+            </div>
+            <nav class="main-nav" aria-label="Primary navigation">
+                <a href="/" class="nav-link">Home</a>
+                <a href="/manage.html" class="nav-link">Data Management</a>
+                <a href="/dashboard.html" class="nav-link active">Dashboard</a>
+                <a href="/insights.html" class="nav-link">Insights</a>
+                <div class="nav-dropdown">
+                    <a href="#more" class="nav-link" onclick="return false;">More &#9662;</a>
+                    <div class="nav-dropdown-menu">
+                        <a href="/er.html" class="nav-link">ER Diagram</a>
+                        <a href="/normalization.html" class="nav-link">Normalization</a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="nav-notice" class="notice hidden" role="status"></div>
+
+        <div class="notice">
+            <strong>Metric &amp; Filter Semantics:</strong>
+            Revenue = historical <code>order_items.price + freight_value</code> (excluding <code>canceled</code> &amp; <code>unavailable</code> orders).
+            Category &amp; payment filters select <strong>whole qualifying orders</strong> via <code>EXISTS</code>.
+            <code>shipping_mode</code> values are <strong>simulated</strong>.
+        </div>
+
+        <!-- Global Filters -->
+        <section class="card">
+            <div class="card-header">
+                <h2>
+                    Global SQL Filters
+                    <span id="active-filter-count" class="badge pill-ok">0 active</span>
+                </h2>
+                <div class="btn-group">
+                    <button id="toggle-filters-btn" type="button" class="btn btn-secondary">Collapse</button>
+                    <button id="apply-filters-btn" type="button" class="btn btn-primary">Apply Filters</button>
+                    <button id="reset-filters-btn" type="button" class="btn btn-secondary">Reset</button>
+                </div>
+            </div>
+            <div id="active-filter-chips" class="filter-chips"></div>
+            <form id="dashboard-filters-form" class="params-grid">
+                <div class="param-field">
+                    <label for="f-start-date">Start Date</label>
+                    <input id="f-start-date" type="date">
+                </div>
+                <div class="param-field">
+                    <label for="f-end-date">End Date</label>
+                    <input id="f-end-date" type="date">
+                </div>
+                <div class="param-field">
+                    <label for="f-category">Product Category</label>
+                    <select id="f-category"></select>
+                </div>
+                <div class="param-field">
+                    <label for="f-payment">Payment Method</label>
+                    <select id="f-payment"></select>
+                </div>
+                <div class="param-field">
+                    <label for="f-state">Customer State</label>
+                    <select id="f-state"></select>
+                </div>
+                <div class="param-field">
+                    <label for="f-shipping">Shipping Mode (Simulated)</label>
+                    <select id="f-shipping"></select>
+                </div>
+                <div class="param-field">
+                    <label for="f-min-value">Min Order Value (BRL)</label>
+                    <input id="f-min-value" type="number" step="0.01" min="0" placeholder="e.g., 100">
+                </div>
+            </form>
+        </section>
+
+        <!-- 5 KPI Cards -->
+        <section class="card">
+            <div class="card-header">
+                <h2>Key Performance Indicators</h2>
+                <button id="toggle-kpi-sql-btn" type="button" class="btn btn-secondary">View SQL</button>
+            </div>
+            <div class="kpi-grid">
+                <div class="kpi-box">
+                    <div class="kpi-label">Total Revenue (BRL)</div>
+                    <div id="kpi-revenue" class="kpi-value">-</div>
+                </div>
+                <div class="kpi-box">
+                    <div class="kpi-label">Total Orders</div>
+                    <div id="kpi-orders" class="kpi-value">-</div>
+                </div>
+                <div class="kpi-box">
+                    <div class="kpi-label">Avg Order Value (BRL)</div>
+                    <div id="kpi-aov" class="kpi-value">-</div>
+                </div>
+                <div class="kpi-box">
+                    <div class="kpi-label">Unique Customers</div>
+                    <div id="kpi-customers" class="kpi-value">-</div>
+                </div>
+                <div class="kpi-box">
+                    <div class="kpi-label">Avg Review Score</div>
+                    <div id="kpi-review" class="kpi-value">-</div>
+                </div>
+            </div>
+            <pre id="kpi-sql-box" class="sql-box hidden"></pre>
+        </section>
+
+        <!-- 4 Interactive Charts -->
+        <section class="charts-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Monthly Revenue Trend (BRL)</h2>
+                    <button type="button" class="btn btn-secondary chart-sql-btn" data-target="sql-chart-monthly">View SQL</button>
+                </div>
+                <div class="chart-canvas-wrap">
+                    <canvas id="chart-monthly"></canvas>
+                </div>
+                <pre id="sql-chart-monthly" class="sql-box hidden"></pre>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Top 10 Product Categories (BRL)</h2>
+                    <button type="button" class="btn btn-secondary chart-sql-btn" data-target="sql-chart-categories">View SQL</button>
+                </div>
+                <div class="chart-canvas-wrap">
+                    <canvas id="chart-categories"></canvas>
+                </div>
+                <pre id="sql-chart-categories" class="sql-box hidden"></pre>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Payment Method Share (% of Payment BRL)</h2>
+                    <button type="button" class="btn btn-secondary chart-sql-btn" data-target="sql-chart-payments">View SQL</button>
+                </div>
+                <div class="chart-canvas-wrap">
+                    <canvas id="chart-payments"></canvas>
+                </div>
+                <pre id="sql-chart-payments" class="sql-box hidden"></pre>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Revenue by Customer State (BRL)</h2>
+                    <button type="button" class="btn btn-secondary chart-sql-btn" data-target="sql-chart-states">View SQL</button>
+                </div>
+                <div class="chart-canvas-wrap">
+                    <canvas id="chart-states"></canvas>
+                </div>
+                <pre id="sql-chart-states" class="sql-box hidden"></pre>
+            </div>
+        </section>
+
+        <!-- Filtered Orders Table -->
+        <section class="card">
+            <div class="card-header">
+                <h2>Filtered Orders</h2>
+                <div class="btn-group">
+                    <button id="export-csv-btn" type="button" class="btn btn-primary">Export CSV (All Matching)</button>
+                    <button id="toggle-orders-sql-btn" type="button" class="btn btn-secondary">View SQL</button>
+                </div>
+            </div>
+
+            <div class="params-grid">
+                <div class="param-field">
+                    <label for="ord-sort-by">Sort By</label>
+                    <select id="ord-sort-by">
+                        <option value="order_purchase_timestamp" selected>Purchase Date</option>
+                        <option value="gross_order_total">Order Value (BRL)</option>
+                        <option value="customer_state">Customer State</option>
+                        <option value="order_status">Order Status</option>
+                        <option value="shipping_mode">Shipping Mode</option>
+                        <option value="order_id">Order ID</option>
+                    </select>
+                </div>
+                <div class="param-field">
+                    <label for="ord-sort-dir">Direction</label>
+                    <select id="ord-sort-dir">
+                        <option value="DESC" selected>DESC</option>
+                        <option value="ASC">ASC</option>
+                    </select>
+                </div>
+                <div class="param-field">
+                    <label for="ord-page-size">Rows / Page</label>
+                    <select id="ord-page-size">
+                        <option value="10">10</option>
+                        <option value="20" selected>20</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
+            </div>
+
+            <pre id="orders-sql-box" class="sql-box hidden"></pre>
+            <div id="orders-meta" class="meta-line"></div>
+            <div id="orders-table-wrap" class="table-wrap"></div>
+
+            <div class="btn-group">
+                <button id="ord-prev-btn" type="button" class="btn btn-secondary">Previous</button>
+                <span id="ord-page-info" class="meta-line"></span>
+                <button id="ord-next-btn" type="button" class="btn btn-secondary">Next</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="/dashboard.js"></script>
+</body>
+</html>

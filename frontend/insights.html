@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sustainability &amp; Societal Insights — E-Commerce Sales Analytics</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/ui.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <div class="header-top">
+                <div class="brand-wrap">
+                    <div class="brand-logo" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+                    </div>
+                    <div>
+                        <h1 class="brand-title">E-Commerce Sales Analytics</h1>
+                        <p class="brand-subtitle">Sustainability &amp; Societal Insights (Live SQL Analytics)</p>
+                    </div>
+                </div>
+                <button id="theme-toggle-btn" type="button" class="btn btn-secondary"></button>
+            </div>
+            <nav class="main-nav" aria-label="Primary navigation">
+                <a href="/" class="nav-link">Home</a>
+                <a href="/manage.html" class="nav-link">Data Management</a>
+                <a href="/dashboard.html" class="nav-link">Dashboard</a>
+                <a href="/insights.html" class="nav-link active">Insights</a>
+                <div class="nav-dropdown">
+                    <a href="#more" class="nav-link" onclick="return false;">More &#9662;</a>
+                    <div class="nav-dropdown-menu">
+                        <a href="/er.html" class="nav-link">ER Diagram</a>
+                        <a href="/normalization.html" class="nav-link">Normalization</a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="notice">
+            <strong>Data Provenance &amp; Scope:</strong>
+            Orders, prices, payments, reviews, and delivery dates are <strong>real Olist records</strong>.
+            <code>shipping_mode</code>, <code>packaging_type</code>, and <code>est_co2_kg</code> are <strong>simulated</strong> in Stage 2.
+            Observed patterns show correlations, not proven real-world causation.
+        </div>
+
+        <!-- Global Filters (Reused from Stage 5) -->
+        <section class="card">
+            <div class="card-header">
+                <h2>Global Filters</h2>
+                <div class="btn-group">
+                    <button id="apply-insights-btn" type="button" class="btn btn-primary">Apply Filters</button>
+                    <button id="reset-insights-btn" type="button" class="btn btn-secondary">Reset Filters</button>
+                </div>
+            </div>
+            <form id="insights-filters-form" class="params-grid">
+                <div class="param-field">
+                    <label for="f-start-date">Start Date</label>
+                    <input id="f-start-date" type="date">
+                </div>
+                <div class="param-field">
+                    <label for="f-end-date">End Date</label>
+                    <input id="f-end-date" type="date">
+                </div>
+                <div class="param-field">
+                    <label for="f-category">Product Category</label>
+                    <select id="f-category"></select>
+                </div>
+                <div class="param-field">
+                    <label for="f-payment">Payment Method</label>
+                    <select id="f-payment"></select>
+                </div>
+                <div class="param-field">
+                    <label for="f-state">Customer State</label>
+                    <select id="f-state"></select>
+                </div>
+                <div class="param-field">
+                    <label for="f-shipping">Shipping Mode (Simulated)</label>
+                    <select id="f-shipping"></select>
+                </div>
+                <div class="param-field">
+                    <label for="f-min-value">Min Order Value (BRL)</label>
+                    <input id="f-min-value" type="number" step="0.01" min="0" placeholder="e.g., 50">
+                </div>
+            </form>
+        </section>
+
+        <!-- Overall Findings -->
+        <section class="card">
+            <div class="card-header">
+                <h2>Overall Findings &amp; Recommendations</h2>
+            </div>
+            <p id="insights-status" class="meta-line">Loading live SQL insights...</p>
+            <ul id="overall-recommendations"></ul>
+        </section>
+
+        <!-- 8 Insight Cards -->
+        <section id="insights-grid" class="charts-grid"></section>
+    </main>
+
+    <script src="/insights.js"></script>
+</body>
+</html>
